@@ -1,5 +1,6 @@
 package cit.backen.library.management.system.messaging;
 
+import cit.backen.library.management.system.exceptions.messaging.InvalidEventException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

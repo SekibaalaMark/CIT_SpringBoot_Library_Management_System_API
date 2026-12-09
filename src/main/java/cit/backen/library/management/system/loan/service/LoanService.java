@@ -2,6 +2,9 @@ package cit.backen.library.management.system.loan.service;
 
 
 import cit.backen.library.management.system.api.response.ApiResponse;
+import cit.backen.library.management.system.book.model.Book;
+import cit.backen.library.management.system.book.repository.BookRepository;
+import cit.backen.library.management.system.exceptions.book.BookNotFoundException;
 import cit.backen.library.management.system.exceptions.loan.LoanNotFoundException;
 import cit.backen.library.management.system.loan.dto.LoanRequest;
 import cit.backen.library.management.system.loan.dto.LoanResponse;
@@ -21,11 +24,13 @@ public class LoanService {
     private final LoanFacade loanFacade;
     private final LoanMapper loanMapper;
     private final LoanRepository loanRepository;
+    private final BookRepository bookRepository;
 
-    public LoanService(LoanFacade loanFacade, LoanMapper loanMapper, LoanRepository loanRepository) {
+    public LoanService(LoanFacade loanFacade, LoanMapper loanMapper, LoanRepository loanRepository, BookRepository bookRepository) {
         this.loanFacade = loanFacade;
         this.loanMapper = loanMapper;
         this.loanRepository = loanRepository;
+        this.bookRepository = bookRepository;
     }
 
     public ApiResponse<LoanResponse> addLoan(LoanRequest request) {
@@ -41,7 +46,11 @@ public class LoanService {
         Loan loan = loanRepository.findById(id)
                 .orElseThrow(()-> new LoanNotFoundException("id: "+id));
         loan.setStatus(Status.SETTLED);
+        Book book = bookRepository.findById(loan.getBook().getId()).orElseThrow(()-> new BookNotFoundException(String.valueOf(loan.getBook().getId())));
+        book.setStatus(cit.backen.library.management.system.book.enums.Status.AVAILABLE);
+        bookRepository.save(book);
         LoanResponse loanResponse = loanMapper.loanModelToResponse(loanRepository.save(loan));
+
         return new ApiResponse<>("SUCCESS","Loan settled successfully",loanResponse);
     }
 

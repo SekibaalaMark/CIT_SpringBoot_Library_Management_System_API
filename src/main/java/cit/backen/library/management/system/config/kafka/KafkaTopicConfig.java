@@ -16,4 +16,9 @@ public class KafkaTopicConfig {
                 .replicas(1)
                 .build();
     }
+
+    @Bean
+    NewTopic loanCreatedDlt() {
+        return TopicBuilder.name("library.loan-created.DLT").partitions(3).replicas(1).build();
+    }
 }
