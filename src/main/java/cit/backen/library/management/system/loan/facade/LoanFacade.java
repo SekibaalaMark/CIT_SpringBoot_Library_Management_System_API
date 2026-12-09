@@ -13,9 +13,7 @@ import cit.backen.library.management.system.loan.enums.Status;
 import cit.backen.library.management.system.loan.mapper.LoanMapper;
 import cit.backen.library.management.system.loan.model.Loan;
 import cit.backen.library.management.system.loan.repository.LoanRepository;
-import cit.backen.library.management.system.messaging.LoanCreatedData;
-import cit.backen.library.management.system.messaging.LoanCreatedEvent;
-import cit.backen.library.management.system.messaging.LoanEventProducer;
+import cit.backen.library.management.system.messaging.*;
 import cit.backen.library.management.system.page.response.PageResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,6 +21,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Instant;
 import java.util.List;
@@ -35,18 +35,21 @@ public class LoanFacade {
     private final LoanRepository loanRepository;
     private final BookRepository bookRepository;
     private final LoanEventProducer loanEventProducer;
+    private final OutboxRepository outboxRepository;
+    private final JsonMapper jsonMapper;
 
 
+    @Transactional
     public ApiResponse<LoanResponse> addLoan(LoanRequest request){
+        Book book = bookRepository.findById(request.getBookId())
+                .orElseThrow(()-> new BookNotFoundException("Id: "+request.getBookId()));
+
         Loan loan = loanMapper.loanRequestToModel(request);
         long numberOfActiveLoans = loanRepository.countActiveLoansByMemberId(request.getMemberId(), Status.ACTIVE);
 
         if(numberOfActiveLoans>=3){
             throw new MemberHasThreeActiveLoansException();
         }
-
-        Book book = bookRepository.findById(request.getBookId())
-                .orElseThrow(()-> new BookNotFoundException("Id: "+request.getBookId()));
 
 
         if(book.getStatus()!= cit.backen.library.management.system.book.enums.Status.AVAILABLE){
@@ -57,12 +60,14 @@ public class LoanFacade {
 
 
         Loan newLoan = loanRepository.save(loan);
-        loanEventProducer.loanCreated(
-                new LoanCreatedEvent(UUID.randomUUID(),"LOAN_CREATED",Instant.now(),
-                        new LoanCreatedData(newLoan.getId(), request.getMemberId(), request.getBookId(),newLoan.getDateDue())
-                )
 
+        LoanCreatedEvent event = new LoanCreatedEvent(UUID.randomUUID(),"LOAN_CREATED",Instant.now(),
+                new LoanCreatedData(newLoan.getId(), request.getMemberId(), request.getBookId(),newLoan.getDateDue())
         );
+        String payload = jsonMapper.writeValueAsString(event);
+        outboxRepository.save(new OutboxMessage("library.loan-created",String.valueOf(event.data().memberId()),payload));
+
+
         LoanResponse loanResponse = loanMapper.loanModelToResponse(newLoan);
         return new ApiResponse<>("SUCCESS","Loan Added Successfully",loanResponse);
     }
