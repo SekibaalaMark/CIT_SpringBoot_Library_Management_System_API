@@ -10,7 +10,9 @@ import cit.backen.library.management.system.book.model.Book;
 import cit.backen.library.management.system.book.repository.BookRepository;
 import cit.backen.library.management.system.exceptions.book.BookNotFoundException;
 import cit.backen.library.management.system.page.response.PageResponse;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.slf4j.Logger;
@@ -46,6 +48,9 @@ public class BookService {
         return bookFacade.getBookById(id);
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "books",key = "#id")
+    })
     public ApiResponse<BookResponse> updateBookFully(Long id, BookRequest bookRequest){
         return bookFacade.updateBookFully(id,bookRequest);
     }
@@ -62,6 +67,10 @@ public class BookService {
     }
 
 
+
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "books",key = "#id")
+    })
     public ApiResponse<Object> deleteBookById(Long id){
         bookRepository.findById(id)
                         .orElseThrow(()-> new BookNotFoundException("id: "+id));
