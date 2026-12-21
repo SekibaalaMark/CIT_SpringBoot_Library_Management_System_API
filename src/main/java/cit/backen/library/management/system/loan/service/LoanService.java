@@ -12,7 +12,7 @@ import cit.backen.library.management.system.loan.enums.Status;
 import cit.backen.library.management.system.loan.facade.LoanFacade;
 import cit.backen.library.management.system.loan.mapper.LoanMapper;
 import cit.backen.library.management.system.loan.model.Loan;
-import cit.backen.library.management.system.loan.repository.LoanRepository;;
+import cit.backen.library.management.system.loan.repository.LoanRepository;
 import cit.backen.library.management.system.page.response.PageResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
