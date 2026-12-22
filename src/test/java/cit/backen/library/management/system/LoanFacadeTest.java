@@ -4,6 +4,7 @@ import cit.backen.library.management.system.book.enums.Edition;
 import cit.backen.library.management.system.book.enums.Status;
 import cit.backen.library.management.system.book.model.Book;
 import cit.backen.library.management.system.book.repository.BookRepository;
+import cit.backen.library.management.system.exceptions.book.BookNotFoundException;
 import cit.backen.library.management.system.exceptions.book.BookUnavailableException;
 import cit.backen.library.management.system.loan.dto.LoanRequest;
 import cit.backen.library.management.system.loan.facade.LoanFacade;
@@ -81,4 +82,15 @@ public class LoanFacadeTest {
         verify(loanRepository,times(1)).save(any(Loan.class));
 
     }
+
+    @Test
+    void BorrowingABookThatDoesNotExistThrowsNotFoundException(){
+        when(bookRepository.findById(1L)).thenReturn(Optional.empty());
+        LoanRequest loanRequest = new LoanRequest(3L,1L,1L);
+        assertThatThrownBy(()-> loanFacade.addLoan(loanRequest))
+                .isInstanceOf(BookNotFoundException.class);
+    }
+
+
+
 }
