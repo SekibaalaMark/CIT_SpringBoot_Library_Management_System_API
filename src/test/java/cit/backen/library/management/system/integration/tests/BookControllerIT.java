@@ -47,4 +47,17 @@ public class BookControllerIT {
                 .andExpect(jsonPath("$.status").value("SUCCESS"))
                 .andExpect(jsonPath("$.data.title").value("Things Fall Apart"));
     }
+
+    @Test
+    void librarianCannotAddBookWithBlankTitle() throws Exception{
+        mockMvc.perform(post("/api/v1/books")
+                .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_LIBRARIAN")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"isbn": "AX9034","edition":"FIRST","status":"AVAILABLE","author": "Chinua Achebe"}
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("BAD_REQUEST"));
+
+    }
 }
