@@ -35,18 +35,18 @@ public class BookControllerIT {
     @Autowired
     MockMvc mockMvc;
 
-    @Test
-    void librarianCanAddABook() throws Exception {
-        mockMvc.perform(post("/api/v1/books")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_LIBRARIAN")))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(""" 
-                    {"isbn": "AX9034","edition":"FIRST","status":"AVAILABLE","title": "Things Fall Apart", "author": "Chinua Achebe"} 
-                    """))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("SUCCESS"))
-                .andExpect(jsonPath("$.data.title").value("Things Fall Apart"));
-    }
+        @Test
+        void librarianCanAddABook() throws Exception {
+            mockMvc.perform(post("/api/v1/books")
+                            .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_LIBRARIAN")))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(""" 
+                        {"isbn": "AX9034","edition":"FIRST","status":"AVAILABLE","title": "Things Fall Apart", "author": "Chinua Achebe"} 
+                        """))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.status").value("SUCCESS"))
+                    .andExpect(jsonPath("$.data.title").value("Things Fall Apart"));
+        }
 
     @Test
     void librarianCannotAddBookWithBlankTitle() throws Exception{
@@ -110,6 +110,15 @@ public class BookControllerIT {
                 .andExpect(jsonPath("$.status").value("BAD_REQUEST"));
     }
 
+    @Test
+    void UnAuthorizedUserCannotAddABook() throws Exception {
+        mockMvc.perform(post("/api/v1/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(""" 
+                    {"isbn": "AX9034","edition":"FIRST","status":"AVAILABLE","title": "Things Fall Apart", "author": "Chinua Achebe"} 
+                    """))
+                .andExpect(status().isUnauthorized());
+    }
 
 
 
