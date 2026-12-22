@@ -1,4 +1,4 @@
-package cit.backen.library.management.system;
+package cit.backen.library.management.system.unit.tests.loan;
 
 import cit.backen.library.management.system.book.enums.Edition;
 import cit.backen.library.management.system.book.enums.Status;
@@ -12,7 +12,6 @@ import cit.backen.library.management.system.loan.facade.LoanFacade;
 import cit.backen.library.management.system.loan.mapper.LoanMapper;
 import cit.backen.library.management.system.loan.model.Loan;
 import cit.backen.library.management.system.loan.repository.LoanRepository;
-import cit.backen.library.management.system.loan.service.LoanService;
 import cit.backen.library.management.system.member.model.Member;
 import cit.backen.library.management.system.member.model.Role;
 import cit.backen.library.management.system.messaging.LoanEventProducer;
