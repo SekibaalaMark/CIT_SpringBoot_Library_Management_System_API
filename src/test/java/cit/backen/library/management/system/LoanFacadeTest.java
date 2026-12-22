@@ -54,4 +54,31 @@ public class LoanFacadeTest {
         verify(outboxRepository,never()).save(any());
     }
 
+    @Test
+    void ASuccessfulBorrowsSavesExactlyOneLoan(){
+        LoanRequest loanRequest = new LoanRequest(3L,1L,1L);
+        Book book = new Book("12XC90","Clean Code",Edition.FIRST,"Uncle Bob",Status.AVAILABLE);
+        Member member = new Member(
+                "CM123456789012",  // 14 characters
+                "Mark",            // 4–20 characters
+                "Sekibaala",       // 4–20 characters
+                "mark123",         // 4–50 characters
+                "TestPass123!",    // At least 8 characters
+                Role.MEMBER
+        );
+
+        Loan loan = new Loan(LocalDate.of(2026, 12, 26), cit.backen.library.management.system.loan.enums.Status.ACTIVE,member,book);
+
+
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+        when(loanRepository.countActiveLoansByMemberId(1L, cit.backen.library.management.system.loan.enums.Status.ACTIVE))
+                .thenReturn(0L);
+        when(loanMapper.loanRequestToModel(loanRequest)).thenReturn(loan);
+        when(loanRepository.save(any(Loan.class))).thenReturn(loan);
+        when(loanMapper.loanModelToResponse(loan)).thenReturn(null);
+        when(jsonMapper.writeValueAsString(any())).thenReturn("{}");
+        loanFacade.addLoan(loanRequest);
+        verify(loanRepository,times(1)).save(any(Loan.class));
+
+    }
 }
