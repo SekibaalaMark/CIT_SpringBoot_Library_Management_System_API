@@ -6,6 +6,7 @@ import cit.backen.library.management.system.book.model.Book;
 import cit.backen.library.management.system.book.repository.BookRepository;
 import cit.backen.library.management.system.exceptions.book.BookNotFoundException;
 import cit.backen.library.management.system.exceptions.book.BookUnavailableException;
+import cit.backen.library.management.system.exceptions.loan.MemberHasThreeActiveLoansException;
 import cit.backen.library.management.system.loan.dto.LoanRequest;
 import cit.backen.library.management.system.loan.facade.LoanFacade;
 import cit.backen.library.management.system.loan.mapper.LoanMapper;
@@ -89,6 +90,27 @@ public class LoanFacadeTest {
         LoanRequest loanRequest = new LoanRequest(3L,1L,1L);
         assertThatThrownBy(()-> loanFacade.addLoan(loanRequest))
                 .isInstanceOf(BookNotFoundException.class);
+    }
+
+    @Test
+    void AMemberWhoAlreadyHoldsThreeActiveLoansIsRejected(){
+        LoanRequest loanRequest = new LoanRequest(3L,1L,1L);
+        Book book = new Book("12XC90","Clean Code",Edition.FIRST,"Uncle Bob",Status.AVAILABLE);
+        Member member = new Member("CM123456789012","Mark", "Sekibaala",
+                "mark123", "TestPass123!", Role.MEMBER
+        );
+
+        when(bookRepository.findById(loanRequest.getBookId())).thenReturn(Optional.of(book));
+        when(loanRepository.countActiveLoansByMemberId(loanRequest.getMemberId(), cit.backen.library.management.system.loan.enums.Status.ACTIVE))
+                .thenReturn(3L);
+
+        assertThatThrownBy(()-> loanFacade.addLoan(loanRequest))
+                .isInstanceOf(MemberHasThreeActiveLoansException.class);
+
+        verify(bookRepository, never()).save(any(Book.class));
+        verify(loanRepository, never()).save(any(Loan.class));
+        verify(outboxRepository, never()).save(any());
+
     }
 
 
