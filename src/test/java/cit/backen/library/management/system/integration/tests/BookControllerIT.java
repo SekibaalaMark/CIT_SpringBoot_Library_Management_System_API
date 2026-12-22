@@ -58,6 +58,60 @@ public class BookControllerIT {
                         """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value("BAD_REQUEST"));
-
     }
+
+    @Test
+    void librarianCannotAddBookWithBlankIsbn() throws Exception{
+        mockMvc.perform(post("/api/v1/books")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_LIBRARIAN")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {"edition":"FIRST","status":"AVAILABLE","title": "Things Fall Apart", "author": "Chinua Achebe"}
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("BAD_REQUEST"));
+    }
+
+
+    @Test
+    void librarianCannotAddBookWithBlankEdition() throws Exception{
+        mockMvc.perform(post("/api/v1/books")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_LIBRARIAN")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {"isbn": "AX9034","status":"AVAILABLE","title": "Things Fall Apart", "author": "Chinua Achebe"}
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("BAD_REQUEST"));
+    }
+
+    @Test
+    void librarianCannotAddBookWithBlankAuthor() throws Exception{
+        mockMvc.perform(post("/api/v1/books")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_LIBRARIAN")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {"isbn": "AX9034","edition":"FIRST","status":"AVAILABLE","title": "Things Fall Apart"} 
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("BAD_REQUEST"));
+    }
+
+
+    @Test
+    void librarianCannotAddBookWithBlankStatus() throws Exception{
+        mockMvc.perform(post("/api/v1/books")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_LIBRARIAN")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {"isbn": "AX9034","edition":"FIRST","title": "Things Fall Apart", "author": "Chinua Achebe"} 
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("BAD_REQUEST"));
+    }
+
+
+
+
+
 }
