@@ -9,7 +9,7 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -19,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -27,6 +28,11 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @AutoConfigureMockMvc
 @Testcontainers
 public class BookControllerIT {
+
+    @Container
+    @ServiceConnection(name = "redis")
+    static GenericContainer<?> redis = new GenericContainer<>("redis:7")
+            .withExposedPorts(6379);
 
     @Container
     @ServiceConnection
@@ -121,6 +127,25 @@ public class BookControllerIT {
     }
 
 
+    @Test
+    void MemberCannotAddABook() throws Exception {
+        mockMvc.perform(post("/api/v1/books")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_MEMBER")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(""" 
+                        {"isbn": "AX9034","edition":"FIRST","status":"AVAILABLE","title": "Things Fall Apart", "author": "Chinua Achebe"} 
+                        """))
+                .andExpect(status().isForbidden());
+    }
+
+
+    @Test
+    void librarianCannotFindAThatDoesNotExistBook() throws Exception {
+        mockMvc.perform(get("/api/v1/books/id/999")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_LIBRARIAN"))))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value("NOT_FOUND"));
+    }
 
 
 }
