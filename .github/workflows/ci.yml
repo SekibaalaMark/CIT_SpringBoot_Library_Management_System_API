@@ -9,17 +9,17 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest   # has Docker preinstalled, which Testcontainers needs
-    # application.properties reads these from a local .env (gitignored). Dummy test values only:
-    # Testcontainers overrides the datasource/Redis, and no test contacts the JWT issuer or Kafka.
+    # application.properties reads these from a local .env (gitignored).
+    # In CI they come from GitHub repository secrets (Settings > Secrets and variables > Actions).
     env:
-      DB_URL: jdbc:postgresql://localhost:5432/test
-      DB_USERNAME: test
-      DB_PASSWORD: test
-      JWT_SECRET_KEY: dGVzdC1zZWNyZXQta2V5LWZvci1jaS1vbmx5LTAxMjM0NTY3ODlhYmNkZWY=
-      JWT_EXPIRATION_TIME: '3600000'
-      JWT_ISSUER_URI: https://issuer.example.test
-      JWT_JWK_SET_URI: https://issuer.example.test/.well-known/jwks.json
-      KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+      DB_URL: ${{ secrets.DB_URL }}
+      DB_USERNAME: ${{ secrets.DB_USERNAME }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
+      JWT_EXPIRATION_TIME: ${{ secrets.JWT_EXPIRATION_TIME }}
+      JWT_ISSUER_URI: ${{ secrets.JWT_ISSUER_URI }}
+      JWT_JWK_SET_URI: ${{ secrets.JWT_JWK_SET_URI }}
+      KAFKA_BOOTSTRAP_SERVERS: ${{ secrets.KAFKA_BOOTSTRAP_SERVERS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
